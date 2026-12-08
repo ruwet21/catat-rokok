@@ -2,27 +2,21 @@
 import { formatRupiah } from "../utils/formatRupiah";
 import { formatTanggal } from "../utils/formatTanggal";
 
-// 1. [SELESAI] Props untuk menerima satu transaction, bertipe Object.
-//    Komponen ini hanya menampilkan data, jadi defineEmits tidak dibutuhkan.
-//    Hasil defineProps tidak disimpan ke variabel karena template bisa
-//    langsung memakai `transaction`. Simpan ke variabel (const props = ...)
-//    hanya kalau script perlu membaca props, misalnya di computed.
-defineProps({
+// 1. Props: komponen ini menerima satu transaksi dari App.vue.
+//    defineEmits tidak dipakai karena komponen ini hanya menampilkan data.
+const props = defineProps({
   transaction: { type: Object, required: true },
 });
 </script>
 
 <template>
   <div class="bg-slate-800 rounded-xl p-3 mb-3">
-    <!-- 2. [SELESAI] Tanggal transaksi memakai formatTanggal.
-         Nilai transaction.date berupa timestamp. -->
+    <!-- 2. Tanggal -->
     <p class="text-sm text-slate-400 mb-2">
       {{ formatTanggal(transaction.date) }}
     </p>
 
-    <!-- 3. [SELESAI] Daftar item dengan v-for.
-         Tiap item menampilkan nama, jumlah, dan subtotal (harga x jumlah).
-         Nama di kiri, subtotal di kanan lewat flex justify-between. -->
+    <!-- 3. Daftar item: nama + jumlah di kiri, subtotal di kanan -->
     <div
       v-for="item in transaction.items"
       :key="item.id"
@@ -32,9 +26,7 @@ defineProps({
       <span>{{ formatRupiah(item.price * item.quantity) }}</span>
     </div>
 
-    <!-- 4. [SELESAI] Total bungkus lebih dulu, lalu total harga,
-         masing-masing berlabel. Total harga memakai formatRupiah.
-         Garis pemisah memakai warna slate supaya sejalan dengan tema. -->
+    <!-- 4. Total bungkus, lalu total harga, masing-masing ada labelnya -->
     <div class="border-t border-slate-700 mt-2 pt-2 font-bold">
       <div class="flex justify-between">
         <span>Total bungkus</span>
