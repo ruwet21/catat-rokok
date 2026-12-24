@@ -15,6 +15,10 @@ import {
   getDocs,
   query,
   orderBy,
+  // TODO 30: import 2 fungsi Firestore:
+  // satu untuk menunjuk SATU dokumen, satu untuk menghapusnya
+  doc,
+  deleteDoc,
 } from "firebase/firestore";
 
 // ===== BAGIAN LATIHAN 01 =====
@@ -66,35 +70,32 @@ const products = ref([
 ]);
 
 // ===== LATIHAN 04: FIREBASE FIRESTORE =====
-
-// TODO 24: ALAMAT COLLECTION
 const historyRef = collection(db, "catat_rokok");
 
-// TODO 25: BACA RIWAYAT
 async function loadHistory() {
   try {
     const q = query(historyRef, orderBy("date", "desc"));
 
     const querySnapshot = await getDocs(q);
 
-    history.value = querySnapshot.docs.map((doc) => ({
-      ...doc.data(),
-      docId: doc.id,
+    history.value = querySnapshot.docs.map((item) => ({
+      ...item.data(),
+      docId: item.id,
     }));
   } catch (error) {
     console.error("Error loading history:", error);
   }
 }
 
-// TODO 26: PANGGIL SAAT KOMPONEN TAMPIL
 onMounted(() => {
   loadHistory();
 });
 
-// TODO 27: SIMPAN SATU TRANSAKSI
 async function persistHistory(transaction) {
   try {
-    await addDoc(historyRef, {
+    // TODO 31a: addDoc mengembalikan sesuatu.
+    // Kembalikan hasilnya ke pemanggil.
+    return await addDoc(historyRef, {
       ...transaction,
     });
   } catch (error) {
@@ -103,7 +104,6 @@ async function persistHistory(transaction) {
   }
 }
 
-// TODO 28 & 29: SIMPAN TRANSAKSI DAN ANTI DOBEL KLIK
 async function saveTransaction() {
   if (isSaving.value) {
     return;
@@ -124,7 +124,10 @@ async function saveTransaction() {
   };
 
   try {
-    await persistHistory(transaction);
+    // TODO 31b: tangkap hasil persistHistory, lalu simpan
+    // id dokumennya ke transaction.docId SEBELUM masuk history
+    const ruwetRef = await persistHistory(transaction);
+    transaction.docId = ruwetRef.id;
 
     history.value.unshift(transaction);
 
@@ -136,6 +139,27 @@ async function saveTransaction() {
     alert("Gagal menyimpan transaksi. Silakan coba lagi.");
   } finally {
     isSaving.value = false;
+  }
+}
+
+// ===== LATIHAN 05: HAPUS RIWAYAT =====
+
+// TODO 34: buat async function removeHistory(docId)
+// a. konfirmasi dulu ke user, kalau batal langsung keluar
+// b. try: hapus dokumen di Firestore (tunggu sampai selesai)
+// c. buang transaksi itu dari history.value
+//    (polanya mirip removeFromCart)
+// d. catch: console.error + alert
+async function removeHistory(docId) {
+  const yakin = window.confirm("Yakin mau hapus riwayat ini?");
+  if (!yakin) return;
+
+  try {
+    await deleteDoc(doc(db, "catat_rokok", docId));
+    history.value = history.value.filter((item) => item.docId !== docId);
+  } catch (error) {
+    console.error("Error delete transaction:", error);
+    alert("Gagal hapus transaksi. Silakan coba lagi.");
   }
 }
 </script>
@@ -178,10 +202,13 @@ async function saveTransaction() {
       <div v-else>
         <h2 class="text-xl font-bold mb-4">Riwayat</h2>
 
+        <!-- TODO 35: dengarkan event dari HistoryItem,
+             sambungkan ke removeHistory -->
         <HistoryItem
           v-for="transaction in history"
           :key="transaction.id"
           :transaction
+          @delete-history="removeHistory"
         />
 
         <p v-if="history.length === 0" class="text-slate-400">

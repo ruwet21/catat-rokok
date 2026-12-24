@@ -3,10 +3,12 @@ import { formatRupiah } from "../utils/formatRupiah";
 import { formatTanggal } from "../utils/formatTanggal";
 
 // 1. Props: komponen ini menerima satu transaksi dari App.vue.
-//    defineEmits tidak dipakai karena komponen ini hanya menampilkan data.
 const props = defineProps({
   transaction: { type: Object, required: true },
 });
+
+// TODO 32: daftarkan event "delete-history"
+const emit = defineEmits(["delete-history"]);
 </script>
 
 <template>
@@ -37,5 +39,15 @@ const props = defineProps({
         <span>{{ formatRupiah(transaction.totalPrice) }}</span>
       </div>
     </div>
+
+    <!-- TODO 33: taruh tombol "Hapus" di sini.
+         Saat diklik, emit "delete-history" sambil kirim
+         id DOKUMEN Firestore-nya (bukan transaction.id) -->
+    <button
+      @click="emit('delete-history', transaction.docId)"
+      class="bg-red-600 rounded-lg px-3 py-1 mt-2"
+    >
+      Hapus
+    </button>
   </div>
 </template>
